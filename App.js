@@ -1,97 +1,89 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, FlatList, Image, SafeAreaView, ActivityIndicator } from 'react-native';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
+import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
+import axios from "axios";
 
-export default function App() {
+const API_KEY = "18845435242840e28c7b03c27dbae21a"; // 🔴 paste your key here
+
+const App = () => {
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchNews();
-  }, []);
-
-  const fetchNews = async () => {
+  const getNews = async () => {
     try {
-      // Using a reliable static mock API for NewsAPI to ensure it works without API keys
-      const response = await axios.get('https://newsapi.org/v2/top-headlines?country=in&apiKey=18845435242840e28c7b03c27dbae21a');
-      setNews(response.data.articles);
+      const res = await axios.get(
+        `https://newsapi.org/v2/top-headlines?country=us&apiKey=${API_KEY}`
+      );
+      setNews(res.data.articles);
       setLoading(false);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.log(err);
       setLoading(false);
     }
   };
 
-  const renderItem = ({ item }) => (
-    <View style={styles.card}>
-      {item.urlToImage ? (
-        <Image source={{ uri: item.urlToImage }} style={styles.image} />
-      ) : (
-        <View style={[styles.image, styles.placeholder]}>
-          <Text>No Image</Text>
-        </View>
-      )}
-      <Text style={styles.title}>{item.title}</Text>
-    </View>
-  );
+  useEffect(() => {
+    getNews();
+  }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.header}>Top News</Text>
+    <SafeAreaProvider>
       {loading ? (
-        <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 50 }} />
+        <View style={styles.loader}>
+          <ActivityIndicator size="large" color="blue" />
+        </View>
       ) : (
-        <FlatList
-          data={news}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-        />
+        <SafeAreaView style={styles.container}>
+          <FlatList
+            data={news}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={({ item }) => (
+              <View style={styles.card}>
+                {item.urlToImage && (
+                  <Image source={{ uri: item.urlToImage }} style={styles.image} />
+                )}
+                <Text style={styles.title}>{item.title}</Text>
+              </View>
+            )}
+          />
+        </SafeAreaView>
       )}
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
-}
+};
+
+export default App;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    padding: 10,
   },
-  header: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginTop: 50,
-    marginBottom: 10,
-  },
-  list: {
-    paddingHorizontal: 16,
+  loader: {
+    flex: 1,
+    justifyContent: "center",
   },
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginBottom: 16,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    backgroundColor: "#fff",
+    marginBottom: 15,
+    borderRadius: 10,
+    overflow: "hidden",
+    elevation: 4,
   },
   image: {
-    width: '100%',
+    width: "100%",
     height: 200,
-    resizeMode: 'cover',
-  },
-  placeholder: {
-    backgroundColor: '#e0e0e0',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   title: {
+    padding: 10,
     fontSize: 16,
-    fontWeight: '600',
-    padding: 12,
+    fontWeight: "bold",
   },
 });
